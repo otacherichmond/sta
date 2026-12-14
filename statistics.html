@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #8b35d5;
+    --secondary: #da0f9d;
+    --background: #f1edf5;
+    --surface: rgba(255, 255, 255, 0.7);
+    --text: #292033;
+    --muted: #766c80;
+    --border: rgba(120, 80, 150, 0.18);
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 25px 15px 40px;
+    background:
+        radial-gradient(circle at 10% 10%, #e8d2fa, transparent 35%),
+        radial-gradient(circle at 90% 80%, #f8d5ec, transparent 25%),
+        var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    gap: 15px;
+}
+
+/* HEADER */
+
+header {
+    width: 100%;
+    text-align: center;
+    margin: 10px 0 15px;
+}
+
+header h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -2px;
+    background: linear-gradient(120deg, #7626bc, #e21a9e);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* DATA INPUT */
+
+.adder {
+    width: 100%;
+    max-width: 420px;
+    padding: 22px;
+    background: var(--surface);
+    backdrop-filter: blur(17px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 8px 25px rgba(65, 35, 90, 0.08);
+    transition: 0.3s ease;
+}
+
+.adder:has(input:focus),
+.adder:has(button:hover) {
+    box-shadow: 0 10px 30px rgba(90, 40, 130, 0.16);
+    transform: translateY(-2px);
+}
+
+.adder input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.8);
+    font-size: 0.95rem;
+    color: var(--text);
+    outline: none;
+    transition: 0.3s ease;
+}
+
+.adder input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 53, 213, 0.12);
+}
+
+/* BUTTONS */
+
+.adder button,
+#show {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(120deg, #8b35d5, #da0f9d);
+    transition: 0.3s ease;
+}
+
+.adder button:hover,
+#show:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(139, 53, 213, 0.3);
+}
+
+/* DATA TABLE */
+
+table {
+    width: 100%;
+    max-width: 420px;
+    border-collapse: collapse;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(65, 35, 90, 0.08);
+}
+
+thead {
+    background: linear-gradient(120deg, #8b35d5, #da0f9d);
+    color: white;
+}
+
+thead tr,
+tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+thead th {
+    padding: 15px 10px;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+tbody td {
+    padding: 13px 10px;
+    text-align: center;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:nth-child(even) {
+    background: rgba(139, 53, 213, 0.05);
+}
+
+tbody tr:hover {
+    background: rgba(218, 15, 157, 0.08);
+}
+
+/* STATISTICS RESULTS */
+
+.answers {
+    width: 100%;
+    max-width: 420px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.answers div {
+    min-height: 95px;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: 0 5px 15px rgba(65, 35, 90, 0.06);
+    font-size: 1rem;
+    font-weight: bold;
+    transition: 0.3s ease;
+}
+
+.answers div:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+}
+
+
+
+/* CANVAS */
+
+canvas {
+    width: min(100%, 400px);
+    height: auto;
+    display: none;
+    aspect-ratio: 1;
+    margin: 15px 0;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(65, 35, 90, 0.1);
+}
+
+/* SHOW CHART BUTTON */
+
+#show {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 5px;
+    background: linear-gradient(120deg, #da0f9d, #8b35d5);
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 350px) {
+    body {
+        padding: 15px 10px;
+    }
+
+    .adder {
+        padding: 15px;
+    }
+
+    .answers {
+        gap: 8px;
+    }
+}
+
+    
+    </style>
+    <title>Statistics</title>
+</head>
+<body>
+  <header>
+    <h1>Statistics</h1>
+  </header>
+    <div class="adder" role="banner">
+        <input type="text" id="data" placeholder="Enter data">
+        <input type="number" id="frequency" min="1" placeholder="Enter frequency">
+        <button id="add">ADD</button>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>
+                    Data
+                </th>
+                <th>
+                    Frequency
+                </th>
+            </tr>
+        </thead>
+        <tbody id="datas">
+            
+        </tbody>
+    </table>
+    <div class="answers" role="definition">
+      <div id="mean">
+        MEAN
+        <span>
+          _
+        </span>
+      </div>
+      <div id="mode">
+        MODE 
+        <span>
+          _
+        </span>
+      </div>
+      <div id="range">
+        RANGE
+        <span>
+          _
+        </span>
+      </div>
+      <div id="median">
+        MEDIAN
+        <span>
+          _
+        </span>
+      </div>
+    </div>
+    <canvas id="canva" role="presentation" width="400" height="400"></canvas>
+    <button id="show">Show Barchart</button>
+    <script>
+        const data = document.getElementById("data")
+        const  frequency = document.getElementById("frequency")
+        const btn = document.getElementById("add")
+        const show = document.getElementById("show")
+
+        const table = document.getElementById("datas")
+        const canvas = document.getElementById("canva")
+        const ctx = canvas.getContext("2d")
+        const answers = document.querySelectorAll(".answers div")
+
+        for (let i = 0; i < 20; i++) {
+
+                ctx.beginPath()
+
+                ctx.strokeStyle = "rgb(197, 191, 191)"
+                ctx.moveTo(0, i * 20)
+                ctx.lineTo(400, i * 20)
+
+                ctx.moveTo(i * 20, 0)
+                ctx.lineTo(i * 20, 400)
+
+                ctx.stroke()
+        }
+
+
+        function createTable() {
+            
+            return `<tr>
+                <td  class="mark">
+                   ${data.value}
+                </td>
+                <td  class="freq">
+                    ${frequency.value}
+                </td>
+            </tr>`
+        }
+        function calcValues() {
+            const trs = table.querySelectorAll("tr")
+            const marks = table.querySelectorAll(".mark")
+            const freq = table.querySelectorAll(".freq")
+
+            let freqArr = []
+            let midArr = []
+
+            freq.forEach((val) => {
+                freqArr.push(+val.textContent)
+            })
+            marks.forEach((val) => {
+               if (Array.from(marks).every(part => typeof Number(part.textContent) === "number")) {
+                 midArr.push(+val.textContent)
+               }
+            })
+            let midCopy = JSON.parse(JSON.stringify(midArr))
+            let freqCopy = JSON.parse(JSON.stringify(freqArr))
+            midArr.sort()
+            freqArr.sort()
+
+            const length = freqArr.length
+            //range value   
+            const max = Math.max(...midArr)
+            const min = Math.min(...midArr)
+
+            let range = max - min
+
+            let realFreq = 0
+            freqArr.forEach(num => realFreq += num)
+
+            //mode value
+            const occurance = {}
+            let mode = []
+            let highest = 1
+
+            trs.forEach((trs) => {
+                const x = trs.querySelector(".mark").textContent.trim()
+                const fq = trs.querySelector(".freq").textContent.trim()
+
+                occurance[x] = Number(fq)
+             })
+             
+             let modes = Object.entries(occurance)
+             for (const val in occurance) {
+
+                if (occurance[val] > highest) {
+                    highest = occurance[val]
+                }  
+             }
+
+             for (let i = 0; i < modes.length; i++) {
+                const key = modes[i][0]
+                let value =  modes[i][1]
+                if (value === highest) {
+                    let obj = {}
+                    obj[key] = value
+                    mode.push(obj)
+                }
+             }
+             let modeVal
+             for (let i = 0; i < mode.length; i++) {
+               
+               for (const key in mode[i]) {
+                if (mode.length === 1) {
+                 modeVal = key + " " + mode[i][key]
+                }else if (mode.length === Object.keys(occurance).length) {
+                    modeVal = 0
+                }else if(mode.length > 1){
+                    modeVal += " " + key + " " + mode[i][key] + " "
+                }
+               }
+             }
+
+            //median value 
+            let median  = 0
+            let medArr = []
+
+            for (let i = 0; i < modes.length; i++) {
+                let valueArr = modes[i]
+               for (let j = 0; j < valueArr[1]; j++) {
+                  medArr.push(valueArr[0])
+               }
+            }
+
+            if (realFreq % 2 === 0) {
+                let index = (realFreq / 2) - 1
+                median = (+medArr[index] + +medArr[index + 1]) / 2  + " " + (index + 1 ) + "th"
+            }else {
+                let index = ((realFreq + 1) / 2) - 1
+                median = medArr[index] + " " + (index + 1) + "th"
+            }
+
+             //mean value 
+            let total = 0
+            let mean;
+            medArr.forEach(num => total += +num)
+            mean = (total / medArr.length).toFixed(2)
+
+            console.log(total)
+            console.log(medArr.length)
+
+          answers.forEach((answer) => {
+            const span = answer.querySelector("span")
+
+          
+            if(answer.id === "mean") {
+              span.textContent = mean
+            }else if(answer.id === "mode"){
+              span.textContent = modeVal.includes("undefined") ? modeVal.replaceAll("undefined", "") : modeVal
+            }else if(answer.id === "median") {
+              span.textContent = median
+            }else {
+                span.textContent = range
+            }
+          })
+
+        }
+        function drawBar() {
+            ctx.clearRect(0, 0, 400, 400)
+            const marks = table.querySelectorAll(".mark")
+            const freq = table.querySelectorAll(".freq")
+
+            freqArr = []
+            freq.forEach((val) => {
+                freqArr.push(+val.textContent)
+            })
+
+            const values = []
+
+            marks.forEach((val) => {
+                values.push(val.textContent)
+            })
+            //get units
+            for (let i = 0; i < 20; i++) {
+
+                ctx.beginPath()
+
+                ctx.strokeStyle = "rgb(197, 191, 191)"
+                ctx.moveTo(0, i * 20)
+                ctx.lineTo(400, i * 20)
+
+                ctx.moveTo(i * 20, 0)
+                ctx.lineTo(i * 20, 400)
+
+                ctx.stroke()
+        }
+
+            let max = Math.max(...freqArr)
+            let onePer = max * 0.1
+            
+            let count = 0
+            for (let i = 0; i <= max; i += onePer) {
+                ctx.fillStyle = "red"
+                ctx.fillText(i.toFixed(1), 0, 400 - (count * 20))
+                count++
+            }
+
+            //draw histogram
+            let cood = []
+
+            freqArr.forEach((x, i) => {
+                let per = ((x * 100) / max).toFixed(1)
+                let y = Math.floor((per / 100) * 400) / 2
+                let yAxis = 400 - y
+                cood.push({x: i * 380 / freqArr.length, y: yAxis, width: 320 / freqArr.length, height: y})
+            })
+
+          
+            for (let i = 0; i < cood.length; i++) { 
+                ctx.beginPath()
+
+                ctx.fillStyle = "rgb(218, 15, 157)"
+                ctx.fillRect(cood[i].x + 20, cood[i].y, cood[i].width, cood[i].height)
+            
+                ctx.beginPath()
+                ctx.fillStyle = "black"
+                ctx.textAlign = "center"
+                ctx.fillText(values[i], cood[i].x + cood[i].width / 2, 400)
+            }
+        }
+
+        btn.addEventListener("click", () => {
+          if(frequency.value === "") return;
+            table.innerHTML += createTable()
+            data.value = ""
+            frequency.value = ""
+            calcValues()
+        })
+        show.addEventListener("click", () => {
+            
+            canvas.style.display = "block"
+            drawBar()
+        })
+
+      document.addEventListener("touched", (e) => {
+        console.log(e)
+      })
+
+      function mode() {
+        console.log(trs)
+        trs.forEach((trs) => {
+                const x = trs.querySelector("mark")
+                const fq = trs.querySelector("frequeny")
+
+             })
+      }
+
+    </script>
+</body>
+</html>
